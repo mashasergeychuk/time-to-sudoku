@@ -74,7 +74,7 @@ a{color:inherit}
 /* книжечки */
 .books{padding-block:56px}
 h2{font-size:clamp(30px,4.6vw,44px);font-weight:800;color:var(--cinnabar);margin-bottom:24px}
-.products{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .prod{background:var(--white);border-radius:20px;padding:18px;display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:start}
 .prod .cover{box-shadow:0 10px 18px -12px rgba(42,22,16,.5)}
 .prod .info{display:grid;gap:8px;min-width:0}
@@ -297,12 +297,19 @@ const INSTAGRAM = "timetosudoku"; // нік в Instagram без @
 const PRICE = 370;      // одна книжечка
 const SET_PRICE = 1000; // усі три разом
 const SPECS = ["100 судоку", "QR-код з відповідями", "Формат А6", "Мʼяка обкладинка"];
-/* inStock: true — є в наявності, false — немає (книжечку не можна замовити) */
+/* Порядок у списку = порядок на сайті.
+   inStock: true — є в наявності, false — немає (книжечку не можна замовити)
+   inSet: true — книжечка входить у набір за SET_PRICE */
 const BOOKS = [
-  {id:"n1", num:"№1", level:"складний", bg:"#DA4A1F", fg:"#D9E08F", inStock: true},
-  {id:"n2", num:"№2", level:"легкий",   bg:"#BFE47C", fg:"#685BB3", inStock: true},
-  {id:"n3", num:"№3", level:"середній", bg:"#7263A9", fg:"#F4AACC", inStock: true}
+  {id:"n4", num:"", name:"Судоку середній – складний", level:"середній - складний", levelText:"50 середніх і 50 складних",
+   bg:"#F3B9E0", fg:"#EF2765", inStock: true, inSet: false},
+  {id:"n1", num:"№1", level:"складний", bg:"#DA4A1F", fg:"#D9E08F", inStock: true, inSet: true},
+  {id:"n2", num:"№2", level:"легкий",   bg:"#BFE47C", fg:"#685BB3", inStock: true, inSet: true},
+  {id:"n3", num:"№3", level:"середній", bg:"#7263A9", fg:"#F4AACC", inStock: true, inSet: true}
 ];
+const SET = BOOKS.filter(b => b.inSet);
+const byId = id => BOOKS.find(b => b.id === id);
+const bookName = b => b.name || `Судоку ${b.num}`;
 /* ====== ЗАМОВЛЕННЯ Й ОПЛАТА ====== */
 /* 1) Замовлення зберігається у Netlify Forms (приходить вам на пошту).
    2) Для оплати карткою серверна функція створює рахунок у plata by mono і перекидає покупця на оплату. */
@@ -314,7 +321,7 @@ async function saveOrder(order){
   const body = new URLSearchParams({
     "form-name": "order",
     order_id: order.id,
-    items: order.items.map(i=>`Судоку ${i.book} (${i.level}) × ${i.qty}`).join(", "),
+    items: order.items.map(i=>`${i.book} (${i.level}) × ${i.qty}`).join(", "),
     total: order.total + " грн",
     pay: order.pay === "card" ? "Карткою онлайн (перевірте оплату в mono)" : "Накладений платіж",
     name: order.name, phone: order.phone, email: order.email,
@@ -415,11 +422,11 @@ function npText(){
   return (npKind() === "locker" ? "Поштомат: " : "Відділення: ") + v;
 }
 $("igLink").href = "https://www.instagram.com/" + INSTAGRAM + "/";
-const cover = b => `<div class="cover" style="--bg:${b.bg};--fg:${b.fg}"><span class="t">СУДОКУ</span><span class="n">${b.num}</span><span class="l">${b.level}</span></div>`;
+const cover = b => `<div class="cover" style="--bg:${b.bg};--fg:${b.fg}"><span class="t">СУДОКУ</span>${b.num ? `<span class="n">${b.num}</span>` : ""}<span class="l">${b.level}</span></div>`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
-$("fan").innerHTML = [BOOKS[1],BOOKS[2],BOOKS[0]].map(cover).join("");
-$("setOld").textContent = PRICE*BOOKS.length + " ₴";
+$("fan").innerHTML = ["n2","n3","n1"].map(id => cover(byId(id))).join("");
+$("setOld").textContent = PRICE*SET.length + " ₴";
 $("setPrice").textContent = SET_PRICE;
 
 const cart = {};
@@ -429,8 +436,8 @@ BOOKS.forEach(b=>{
   el.className = "prod" + (b.inStock ? "" : " soldout");
   el.innerHTML = `<div class="cv">${cover(b)}${b.inStock ? "" : '<span class="badge">Немає в наявності</span>'}</div>
     <div class="info">
-      <h3>Судоку ${b.num}</h3>
-      <ul class="specs"><li>${cap(b.level)} рівень</li>${SPECS.map(s=>`<li>${s}</li>`).join("")}</ul>
+      <h3>${bookName(b)}</h3>
+      <ul class="specs"><li>${b.levelText || cap(b.level) + " рівень"}</li>${SPECS.map(s=>`<li>${s}</li>`).join("")}</ul>
       <div class="price">${PRICE} ₴</div>
     </div>
     <div class="addrow">
@@ -454,25 +461,24 @@ BOOKS.forEach(b=>{
   };
   $("products").appendChild(el);
 });
-const setAvailable = BOOKS.every(b => b.inStock);
+const setAvailable = SET.every(b => b.inStock);
 if (!setAvailable){
   $("addSet").disabled = true;
   $("addSet").textContent = "Тимчасово недоступний";
 }
 $("addSet").onclick = ()=>{
   if (!setAvailable) return;
-  BOOKS.forEach(b=> cart[b.id] = (cart[b.id]||0) + 1);
+  SET.forEach(b=> cart[b.id] = (cart[b.id]||0) + 1);
   $("setAdded").textContent = "Набір додано до замовлення";
   renderCart();
 };
 
 /* Кожна трійка №1+№2+№3 рахується за ціною набору */
 function calc(){
-  const counts = BOOKS.map(b=>cart[b.id]||0);
-  const sets = Math.min(...counts);
-  const books = counts.reduce((a,c)=>a+c,0);
+  const sets = Math.min(...SET.map(b=>cart[b.id]||0));
+  const books = BOOKS.reduce((a,b)=>a+(cart[b.id]||0),0);
   const full = books*PRICE;
-  const discount = sets*(PRICE*BOOKS.length - SET_PRICE);
+  const discount = sets*(PRICE*SET.length - SET_PRICE);
   return {sets, books, full, discount, total: full - discount};
 }
 function renderCart(){
@@ -480,9 +486,9 @@ function renderCart(){
   BOOKS.forEach(b=>{
     const n = cart[b.id]; if(!n) return;
     const li = document.createElement("li");
-    li.innerHTML = `<i style="--c:${b.bg}"></i><span>Судоку ${b.num}, ${b.level}</span>
-      <div class="qty sm"><button type="button" aria-label="Менше Судоку ${b.num}">−</button><output>${n}</output><button type="button" aria-label="Більше Судоку ${b.num}">+</button></div>
-      <b>${n*PRICE} ₴</b><button type="button" class="rm" aria-label="Прибрати Судоку ${b.num}">×</button>`;
+    li.innerHTML = `<i style="--c:${b.bg}"></i><span>${b.name ? b.name : "Судоку " + b.num + ", " + b.level}</span>
+      <div class="qty sm"><button type="button" aria-label="Менше: ${bookName(b)}">−</button><output>${n}</output><button type="button" aria-label="Більше: ${bookName(b)}">+</button></div>
+      <b>${n*PRICE} ₴</b><button type="button" class="rm" aria-label="Прибрати: ${bookName(b)}">×</button>`;
     const [dec, inc] = li.querySelectorAll(".qty button");
     dec.onclick = ()=>{ if (cart[b.id] > 1) cart[b.id]--; else delete cart[b.id]; renderCart(); };
     inc.onclick = ()=>{ if (cart[b.id] < 20) cart[b.id]++; renderCart(); };
@@ -520,7 +526,7 @@ $("form").addEventListener("submit", async e=>{
     city:$("city").value.trim(), np:npText(), note:$("note").value.trim(),
     callback: $("callback").checked,
     pay: document.querySelector('input[name=pay]:checked').value,
-    items: BOOKS.filter(b=>cart[b.id]).map(b=>({id:b.id, book:b.num, level:b.level, qty:cart[b.id]})),
+    items: BOOKS.filter(b=>cart[b.id]).map(b=>({id:b.id, book:bookName(b), level:b.level, qty:cart[b.id]})),
     total: c.total
   };
   const btn = $("submit"), label = btn.textContent;
