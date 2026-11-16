@@ -13,7 +13,9 @@ const BOOKS = {
   n1: "Судоку №1, складний",
   n2: "Судоку №2, легкий",
   n3: "Судоку №3, середній",
+  n4: "Судоку середній – складний",
 };
+const SET_IDS = ["n1", "n2", "n3"]; // що входить у набір
 
 const json = (status, data) =>
   new Response(JSON.stringify(data), {
@@ -34,16 +36,16 @@ export default async (req) => {
   const pay = body.pay === "cod" ? "cod" : "card";
 
   // Кількість кожної книжечки (1–20)
-  const counts = { n1: 0, n2: 0, n3: 0 };
+  const counts = Object.fromEntries(Object.keys(BOOKS).map((id) => [id, 0]));
   for (const item of Array.isArray(body.items) ? body.items : []) {
     const qty = Math.floor(Number(item.qty));
     if (!(item.id in counts) || !(qty >= 1 && qty <= 20)) return json(400, { error: "bad item" });
     counts[item.id] += qty;
   }
-  if (!(counts.n1 + counts.n2 + counts.n3)) return json(400, { error: "empty cart" });
+  if (!Object.values(counts).some(Boolean)) return json(400, { error: "empty cart" });
 
   // Кожна трійка №1+№2+№3 іде як набір, решта поштучно
-  const sets = Math.min(counts.n1, counts.n2, counts.n3);
+  const sets = Math.min(...SET_IDS.map((id) => counts[id]));
   const basketOrder = [];
   if (sets) {
     basketOrder.push({
@@ -53,7 +55,7 @@ export default async (req) => {
     });
   }
   for (const id of Object.keys(BOOKS)) {
-    const qty = counts[id] - sets;
+    const qty = counts[id] - (SET_IDS.includes(id) ? sets : 0);
     if (qty > 0) {
       basketOrder.push({
         name: BOOKS[id], qty, sum: PRICE * 100, total: PRICE * 100 * qty,
