@@ -302,10 +302,10 @@ const SPECS = ["100 судоку", "QR-код з відповідями", "Фо�
    inSet: true — книжечка входить у набір за SET_PRICE */
 const BOOKS = [
   {id:"n4", num:"", name:"Судоку середній – складний", level:"середній - складний", levelText:"50 середніх і 50 складних",
-   bg:"#F3B9E0", fg:"#EF2765", inStock: true, inSet: false},
+   bg:"#F3B9E0", fg:"#EF2765", inStock: false, inSet: false},
   {id:"n1", num:"№1", level:"складний", bg:"#DA4A1F", fg:"#D9E08F", inStock: true, inSet: true},
   {id:"n2", num:"№2", level:"легкий",   bg:"#BFE47C", fg:"#685BB3", inStock: true, inSet: true},
-  {id:"n3", num:"№3", level:"середній", bg:"#7263A9", fg:"#F4AACC", inStock: true, inSet: true}
+  {id:"n3", num:"№3", level:"середній", bg:"#7263A9", fg:"#F4AACC", inStock: false, inSet: true}
 ];
 const SET = BOOKS.filter(b => b.inSet);
 const byId = id => BOOKS.find(b => b.id === id);
