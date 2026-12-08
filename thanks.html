@@ -47,7 +47,7 @@ async function check(attempt){
   const q = invoiceId ? "invoiceId=" + encodeURIComponent(invoiceId)
           : orderId ? "order=" + encodeURIComponent(orderId) : "";
   if (!q){
-    show("Дякуємо за замовлення!", "Очікуйте на відправку.");
+    show("Дякую!", "Очікуйте на відправку.");
     return;
   }
   try {
@@ -61,10 +61,10 @@ async function check(attempt){
     } else if (attempt < 6){
       setTimeout(()=>check(attempt+1), 2500);
     } else {
-      show("Дякуємо за замовлення!", "Очікуйте на відправку.");
+      show("Дякую!", "Очікуйте на відправку.");
     }
   } catch(e){
-    show("Дякуємо за замовлення!", "Очікуйте на відправку.");
+    show("Дякую!", "Очікуйте на відправку.");
   }
 }
 check(0);

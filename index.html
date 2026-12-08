@@ -264,7 +264,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
           <p class="agree">Оформлюючи замовлення, ви погоджуєтеся з <a href="oferta.html">умовами й офертою</a>.</p>
         </form>
         <div class="ok" id="ok" hidden>
-          <h3>Дякуємо за замовлення!</h3>
+          <h3>Дякую!</h3>
           <p id="okText"></p>
           <button class="btn ghost" type="button" id="again">Нове замовлення</button>
         </div>
@@ -536,7 +536,7 @@ $("form").addEventListener("submit", async e=>{
     /* Накладений платіж: достатньо, щоб замовлення дійшло хоч одним шляхом (лист або таблиця) */
     const results = await Promise.allSettled([saveOrder(order), placeOrder(order)]);
     if (!results.some(x => x.status === "fulfilled")) throw new Error("order not saved");
-    $("okText").textContent = `Номер замовлення ${order.id}. Ми зв'яжемося з вами за номером ${order.phone}, щоб підтвердити замовлення на ${order.total} ₴.`;
+    $("okText").textContent = `Очікуйте на відправку. Номер замовлення: ${order.id}`;
     $("form").hidden = true; $("ok").hidden = false;
   } catch(err) {
     $("msg").textContent = "Не вдалося надіслати замовлення. Спробуйте ще раз або напишіть нам в Instagram.";
